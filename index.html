@@ -3,97 +3,109 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SystemsMonday Robotics Lab Portal</title>
+<title>Robotics Literacy Deck (50 Cards)</title>
 
 <style>
 body {
   margin: 0;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   background: #f3e7d3;
+  color: #111;
 }
 
 /* HEADER */
 .header {
-  padding: 18px;
   text-align: center;
-  background: linear-gradient(90deg,#ff2e88,#7a2cff);
+  padding: 28px;
+  background: linear-gradient(90deg, #ff2e88, #7a2cff);
   color: white;
 }
-
-/* CONTROLS */
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  padding: 12px;
-  background: #111;
-}
-
-button {
-  border: none;
-  padding: 8px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-button:hover { opacity: 0.8; }
-
-.cat { background:#ff2e88; color:white; }
-.quiz { background:#7a2cff; color:white; }
-.reset { background:#444; color:white; }
+.header h1 { margin: 0; font-size: 26px; }
+.header p { margin: 6px 0 0; font-size: 13px; }
 
 /* GRID */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-  gap: 14px;
-  padding: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  padding: 24px;
 }
 
 /* CARD */
 .card {
-  background: white;
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  perspective: 1000px;
   cursor: pointer;
+}
+
+.card-inner {
   position: relative;
+  height: 240px;
+  transform-style: preserve-3d;
+  transition: transform 0.8s;
 }
 
-.icon { font-size: 22px; }
-.title { font-weight: bold; margin-top: 6px; }
-.desc { font-size: 12px; margin-top: 8px; }
-
-/* learned state */
-.learned {
-  border: 3px solid #2ecc71;
+.card:hover .card-inner {
+  transform: rotateY(180deg);
 }
 
-/* hidden answer (quiz mode) */
-.hidden {
-  color: transparent;
-  text-shadow: 0 0 8px rgba(0,0,0,0.4);
+.card.flipped .card-inner {
+  transform: rotateY(180deg);
 }
 
-/* category tag */
+/* SIDES */
+.card-front, .card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+
+.card-front {
+  background: linear-gradient(135deg, #ff2e88, #ff7ac6);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.card-back {
+  background: #111;
+  color: #f3e7d3;
+  transform: rotateY(180deg);
+  font-size: 13px;
+  overflow-y: auto;
+}
+
+/* TITLE */
+.title {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.icon {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
 .tag {
+  margin-top: 8px;
   font-size: 10px;
+  background: #7a2cff;
   padding: 3px 6px;
   border-radius: 10px;
-  background: #7a2cff;
-  color: white;
-  display: inline-block;
-  margin-top: 6px;
 }
 
+/* FOOTER */
 .footer {
-  text-align:center;
-  padding:10px;
-  font-size:12px;
-  background:#111;
-  color:white;
+  text-align: center;
+  padding: 18px;
+  font-size: 12px;
+  background: #000;
+  color: white;
 }
 </style>
 </head>
@@ -101,115 +113,112 @@ button:hover { opacity: 0.8; }
 <body>
 
 <div class="header">
-  <h1>SystemsMonday Robotics Lab Portal</h1>
-  <p>Learn • Track • Test • Build Systems Thinking</p>
+  <h1>SISTA BIG DRESS ENERGY • 50 Robotics Literacy Cards</h1>
+  <p>Hover or tap • Learn robotics as a visual system</p>
 </div>
 
-<div class="controls">
-  <button class="cat" onclick="filter('ALL')">ALL</button>
-  <button class="cat" onclick="filter('MOVE')">MOVE</button>
-  <button class="cat" onclick="filter('SENSE')">SENSE</button>
-  <button class="cat" onclick="filter('CONTROL')">CONTROL</button>
-  <button class="cat" onclick="filter('AI')">AI</button>
-  <button class="cat" onclick="filter('SYS')">SYSTEMS</button>
-
-  <button class="quiz" onclick="toggleQuiz()">QUIZ MODE</button>
-  <button class="reset" onclick="resetProgress()">RESET</button>
-</div>
-
-<div class="grid" id="grid"></div>
+<div class="grid" id="deck"></div>
 
 <div class="footer">
-  50-CARD ROBOTICS LEARNING SYSTEM • LOCAL BRAIN MEMORY ENABLED
+  MOVE • SENSE • THINK • ACT • BUILD • EVOLVE
 </div>
 
 <script>
-
 const cards = [
-["6-DoF","MOVE","Translation + Rotation in 3D space"],
-["Translation","MOVE","Move in X Y Z"],
-["Rotation","MOVE","Roll Pitch Yaw"],
-["Forward Kinematics","MOVE","Joint → Position"],
-["Inverse Kinematics","MOVE","Position → Joint"],
 
-["Camera Vision","SENSE","Image input system"],
-["LiDAR","SENSE","Distance mapping laser"],
-["IMU","SENSE","Motion + tilt sensor"],
-["GPS","SENSE","Global location tracking"],
-["Sensor Fusion","SENSE","Combine sensors"],
+/* =========================
+   1–10 MOVEMENT (KINEMATICS)
+========================= */
+["6-DoF", "🔄", "Translation + Rotation in 3D space"],
+["Translation", "➡️", "Move in X, Y, Z axes"],
+["Rotation", "🌀", "Roll, Pitch, Yaw"],
+["Forward Kinematics", "📐", "Compute end position from joints"],
+["Inverse Kinematics", "🔁", "Compute joints from target position"],
+["Velocity", "⚡", "Speed + direction of motion"],
+["Acceleration", "🚀", "Change in velocity"],
+["Coordinate Frames", "📍", "Reference systems for motion"],
+["Homogeneous Transform", "📊", "Matrix for position + rotation"],
+["Jacobian", "🧮", "Relates joint motion to end-effector"],
 
-["PID Control","CONTROL","P + I + D feedback loop"],
-["Open Loop","CONTROL","No feedback system"],
-["Closed Loop","CONTROL","Feedback system"],
-["PWM","CONTROL","Motor power control signal"],
-["Stability","CONTROL","System balance behavior"],
+/* =========================
+   11–20 SENSORS (PERCEPTION)
+========================= */
+["Camera Vision", "📷", "2D/3D visual input"],
+["LiDAR", "📡", "Laser-based distance mapping"],
+["IMU", "🧭", "Motion + orientation sensing"],
+["GPS", "🌍", "Global positioning system"],
+["Proximity Sensor", "📏", "Near-object detection"],
+["Ultrasonic", "🔊", "Sound-based distance sensing"],
+["Infrared", "🔴", "Heat/light sensing"],
+["Sensor Fusion", "🧠", "Combining multiple sensors"],
+["Noise", "🌫️", "Random error in data"],
+["Calibration", "⚙️", "Align sensor accuracy"],
 
-["SLAM","AI","Map + self location"],
-["A* Search","AI","Heuristic pathfinding"],
-["Dijkstra","AI","Shortest path algorithm"],
-["Decision Tree","AI","Rule-based logic"],
-["Machine Learning","AI","Pattern learning system"],
+/* =========================
+   21–30 CONTROL SYSTEMS
+========================= */
+["PID Control", "📈", "Proportional + Integral + Derivative"],
+["Open Loop", "🔓", "No feedback system"],
+["Closed Loop", "🔁", "Feedback-based control"],
+["Stability", "⚖️", "System resistance to oscillation"],
+["Feedback", "🔄", "Output influences input"],
+["Error Signal", "⚠️", "Difference from target"],
+["Actuator Command", "🎛️", "Signal to motors"],
+["Motor Control", "⚙️", "Control of mechanical motion"],
+["PWM", "📶", "Pulse-width modulation"],
+["Tuning", "🎚️", "Adjusting control parameters"],
 
-["ROS","SYS","Robot software framework"],
-["Torque","SYS","Rotational force"],
-["Simulation","SYS","Virtual testing environment"],
-["Debugging","SYS","Error detection system"],
-["Integration","SYS","System combination"]
+/* =========================
+   31–40 AUTONOMY / AI
+========================= */
+["SLAM", "🗺️", "Map + self-location simultaneously"],
+["Path Planning", "🧭", "Route optimization"],
+["A* Search", "🔍", "Heuristic pathfinding algorithm"],
+["Dijkstra", "📊", "Shortest path algorithm"],
+["Obstacle Avoidance", "🚧", "Avoid collisions"],
+["State Machine", "🔁", "Behavior switching system"],
+["Decision Tree", "🌳", "Rule-based logic system"],
+["Machine Learning", "🧠", "Pattern-based learning"],
+["Computer Vision", "👁️", "Image interpretation"],
+["Autonomy Level", "🤖", "Degree of robot independence"],
+
+/* =========================
+   41–50 SYSTEMS / ENGINEERING
+========================= */
+["ROS", "🧩", "Robot Operating System framework"],
+["Real-Time Systems", "⏱️", "Immediate response systems"],
+["Embedded Systems", "🔧", "Hardware + software integration"],
+["Power Systems", "🔋", "Energy supply and management"],
+["Torque", "🔩", "Rotational force"],
+["Inertia", "🪨", "Resistance to motion change"],
+["Kinematics Chain", "🔗", "Connected joint system"],
+["Debugging", "🐞", "Finding system errors"],
+["Simulation", "💻", "Virtual robot testing"],
+["System Integration", "🧱", "Combining all components"]
 ];
 
-let quizMode = false;
-let learned = JSON.parse(localStorage.getItem("learned") || "{}");
+const deck = document.getElementById("deck");
 
-function render(filterType="ALL"){
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
+cards.forEach(c => {
+  const card = document.createElement("div");
+  card.className = "card";
 
-  cards
-  .filter(c => filterType==="ALL" || c[1]===filterType)
-  .forEach((c,i)=>{
-
-    const id = c[0];
-
-    const div = document.createElement("div");
-    div.className = "card";
-    if(learned[id]) div.classList.add("learned");
-
-    div.onclick = () => {
-      learned[id] = !learned[id];
-      localStorage.setItem("learned", JSON.stringify(learned));
-      render(filterType);
-    };
-
-    div.innerHTML = `
-      <div class="icon">⚙️</div>
-      <div class="title">${c[0]}</div>
-      <div class="tag">${c[1]}</div>
-      <div class="desc ${quizMode ? "hidden" : ""}">
+  card.innerHTML = `
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="icon">${c[1]}</div>
+        <div class="title">${c[0]}</div>
+        <div class="tag">ROBOTICS</div>
+      </div>
+      <div class="card-back">
         ${c[2]}
       </div>
-    `;
+    </div>
+  `;
 
-    grid.appendChild(div);
-  });
-}
-
-function filter(type){
-  render(type);
-}
-
-function toggleQuiz(){
-  quizMode = !quizMode;
-  render();
-}
-
-function resetProgress(){
-  localStorage.removeItem("learned");
-  learned = {};
-  render();
-}
-
-render();
-
+  card.onclick = () => card.classList.toggle("flipped");
+  deck.appendChild(card);
+});
 </script>
 
 </body>
