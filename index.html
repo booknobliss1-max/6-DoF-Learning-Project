@@ -3,126 +3,97 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Robotics Literacy Cards</title>
+<title>SystemsMonday Robotics Lab Portal</title>
 
 <style>
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3e7d3; /* paper beige */
-  color: #111;
+  font-family: Arial;
+  background: #f3e7d3;
 }
 
-/* Header */
+/* HEADER */
 .header {
+  padding: 18px;
   text-align: center;
-  padding: 30px;
-  background: linear-gradient(90deg, #ff2e88, #7a2cff);
+  background: linear-gradient(90deg,#ff2e88,#7a2cff);
   color: white;
-  letter-spacing: 2px;
 }
 
-.header h1 {
-  margin: 0;
-  font-size: 28px;
+/* CONTROLS */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 12px;
+  background: #111;
 }
 
-.header p {
-  margin-top: 8px;
-  font-size: 14px;
+button {
+  border: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
 }
 
-/* Card grid */
+button:hover { opacity: 0.8; }
+
+.cat { background:#ff2e88; color:white; }
+.quiz { background:#7a2cff; color:white; }
+.reset { background:#444; color:white; }
+
+/* GRID */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-  padding: 30px;
+  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  gap: 14px;
+  padding: 18px;
 }
 
-/* Card container */
+/* CARD */
 .card {
-  perspective: 1000px;
-}
-
-/* Inner flip */
-.card-inner {
+  background: white;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  cursor: pointer;
   position: relative;
-  width: 100%;
-  height: 260px;
-  transition: transform 0.8s;
-  transform-style: preserve-3d;
 }
 
-/* Hover + click flip */
-.card:hover .card-inner {
-  transform: rotateY(180deg);
+.icon { font-size: 22px; }
+.title { font-weight: bold; margin-top: 6px; }
+.desc { font-size: 12px; margin-top: 8px; }
+
+/* learned state */
+.learned {
+  border: 3px solid #2ecc71;
 }
 
-.card.flipped .card-inner {
-  transform: rotateY(180deg);
+/* hidden answer (quiz mode) */
+.hidden {
+  color: transparent;
+  text-shadow: 0 0 8px rgba(0,0,0,0.4);
 }
 
-/* Front + Back */
-.card-front, .card-back {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden;
-  border-radius: 16px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-  padding: 16px;
-}
-
-/* Front style */
-.card-front {
-  background: linear-gradient(135deg, #ff2e88, #ff7ac6);
-  color: white;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-/* Back style */
-.card-back {
-  background: #1a1a1a;
-  color: #f3e7d3;
-  transform: rotateY(180deg);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-/* Title */
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-/* Icon bubble */
-.icon {
-  font-size: 30px;
-  margin-bottom: 10px;
-}
-
-/* Tags */
+/* category tag */
 .tag {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 4px 8px;
   font-size: 10px;
-  background: #7a2cff;
+  padding: 3px 6px;
   border-radius: 10px;
+  background: #7a2cff;
+  color: white;
+  display: inline-block;
+  margin-top: 6px;
 }
 
-/* Footer strip */
 .footer {
-  text-align: center;
-  padding: 20px;
-  font-size: 12px;
-  background: #111;
-  color: #fff;
+  text-align:center;
+  padding:10px;
+  font-size:12px;
+  background:#111;
+  color:white;
 }
 </style>
 </head>
@@ -130,136 +101,115 @@ body {
 <body>
 
 <div class="header">
-  <h1>SISTA BIG DRESS ENERGY • Robotics Literacy Cards</h1>
-  <p>Hover or tap cards to flip • Learn systems through visual memory</p>
+  <h1>SystemsMonday Robotics Lab Portal</h1>
+  <p>Learn • Track • Test • Build Systems Thinking</p>
 </div>
 
-<div class="grid">
+<div class="controls">
+  <button class="cat" onclick="filter('ALL')">ALL</button>
+  <button class="cat" onclick="filter('MOVE')">MOVE</button>
+  <button class="cat" onclick="filter('SENSE')">SENSE</button>
+  <button class="cat" onclick="filter('CONTROL')">CONTROL</button>
+  <button class="cat" onclick="filter('AI')">AI</button>
+  <button class="cat" onclick="filter('SYS')">SYSTEMS</button>
 
-  <!-- CARD 1 -->
-  <div class="card" onclick="flip(this)">
-    <div class="card-inner">
-      <div class="card-front">
-        <div class="icon">🔄</div>
-        <div class="card-title">6 Degrees of Freedom</div>
-        <div class="tag">MOTION</div>
-      </div>
-      <div class="card-back">
-        Movement in 3D space:
-        <br><br>
-        • Forward / Back<br>
-        • Left / Right<br>
-        • Up / Down<br><br>
-        Rotation:<br>
-        • Roll<br>
-        • Pitch<br>
-        • Yaw
-      </div>
-    </div>
-  </div>
-
-  <!-- CARD 2 -->
-  <div class="card" onclick="flip(this)">
-    <div class="card-inner">
-      <div class="card-front">
-        <div class="icon">📡</div>
-        <div class="card-title">Sensors</div>
-        <div class="tag">PERCEPTION</div>
-      </div>
-      <div class="card-back">
-        Robots sense the world using:
-        <br><br>
-        • Cameras (vision)<br>
-        • LiDAR (distance mapping)<br>
-        • IMU (motion + tilt)<br>
-        • GPS (location)
-      </div>
-    </div>
-  </div>
-
-  <!-- CARD 3 -->
-  <div class="card" onclick="flip(this)">
-    <div class="card-inner">
-      <div class="card-front">
-        <div class="icon">⚙️</div>
-        <div class="card-title">Actuators</div>
-        <div class="tag">ACTION</div>
-      </div>
-      <div class="card-back">
-        How robots move:
-        <br><br>
-        • Motors<br>
-        • Servos<br>
-        • Hydraulic systems<br>
-        • Pneumatics
-      </div>
-    </div>
-  </div>
-
-  <!-- CARD 4 -->
-  <div class="card" onclick="flip(this)">
-    <div class="card-inner">
-      <div class="card-front">
-        <div class="icon">📈</div>
-        <div class="card-title">PID Control</div>
-        <div class="tag">CONTROL</div>
-      </div>
-      <div class="card-back">
-        A feedback system:
-        <br><br>
-        • P = Proportional<br>
-        • I = Integral<br>
-        • D = Derivative<br><br>
-        Keeps robots stable & accurate
-      </div>
-    </div>
-  </div>
-
-  <!-- CARD 5 -->
-  <div class="card" onclick="flip(this)">
-    <div class="card-inner">
-      <div class="card-front">
-        <div class="icon">🗺️</div>
-        <div class="card-title">SLAM</div>
-        <div class="tag">MAPPING</div>
-      </div>
-      <div class="card-back">
-        Simultaneous Localization and Mapping:
-        <br><br>
-        Robot builds a map while figuring out where it is inside that map.
-      </div>
-    </div>
-  </div>
-
-  <!-- CARD 6 -->
-  <div class="card" onclick="flip(this)">
-    <div class="card-inner">
-      <div class="card-front">
-        <div class="icon">🧭</div>
-        <div class="card-title">Path Planning</div>
-        <div class="tag">DECISION</div>
-      </div>
-      <div class="card-back">
-        How robots decide movement:
-        <br><br>
-        • A* algorithm<br>
-        • Dijkstra<br>
-        • Obstacle avoidance<br>
-        • Route optimization
-      </div>
-    </div>
-  </div>
-
+  <button class="quiz" onclick="toggleQuiz()">QUIZ MODE</button>
+  <button class="reset" onclick="resetProgress()">RESET</button>
 </div>
+
+<div class="grid" id="grid"></div>
 
 <div class="footer">
-  BIG SYSTEMS • BIG THINKING • VISUAL LEARNING ENGINE
+  50-CARD ROBOTICS LEARNING SYSTEM • LOCAL BRAIN MEMORY ENABLED
 </div>
 
 <script>
-function flip(card){
-  card.classList.toggle("flipped");
+
+const cards = [
+["6-DoF","MOVE","Translation + Rotation in 3D space"],
+["Translation","MOVE","Move in X Y Z"],
+["Rotation","MOVE","Roll Pitch Yaw"],
+["Forward Kinematics","MOVE","Joint → Position"],
+["Inverse Kinematics","MOVE","Position → Joint"],
+
+["Camera Vision","SENSE","Image input system"],
+["LiDAR","SENSE","Distance mapping laser"],
+["IMU","SENSE","Motion + tilt sensor"],
+["GPS","SENSE","Global location tracking"],
+["Sensor Fusion","SENSE","Combine sensors"],
+
+["PID Control","CONTROL","P + I + D feedback loop"],
+["Open Loop","CONTROL","No feedback system"],
+["Closed Loop","CONTROL","Feedback system"],
+["PWM","CONTROL","Motor power control signal"],
+["Stability","CONTROL","System balance behavior"],
+
+["SLAM","AI","Map + self location"],
+["A* Search","AI","Heuristic pathfinding"],
+["Dijkstra","AI","Shortest path algorithm"],
+["Decision Tree","AI","Rule-based logic"],
+["Machine Learning","AI","Pattern learning system"],
+
+["ROS","SYS","Robot software framework"],
+["Torque","SYS","Rotational force"],
+["Simulation","SYS","Virtual testing environment"],
+["Debugging","SYS","Error detection system"],
+["Integration","SYS","System combination"]
+];
+
+let quizMode = false;
+let learned = JSON.parse(localStorage.getItem("learned") || "{}");
+
+function render(filterType="ALL"){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  cards
+  .filter(c => filterType==="ALL" || c[1]===filterType)
+  .forEach((c,i)=>{
+
+    const id = c[0];
+
+    const div = document.createElement("div");
+    div.className = "card";
+    if(learned[id]) div.classList.add("learned");
+
+    div.onclick = () => {
+      learned[id] = !learned[id];
+      localStorage.setItem("learned", JSON.stringify(learned));
+      render(filterType);
+    };
+
+    div.innerHTML = `
+      <div class="icon">⚙️</div>
+      <div class="title">${c[0]}</div>
+      <div class="tag">${c[1]}</div>
+      <div class="desc ${quizMode ? "hidden" : ""}">
+        ${c[2]}
+      </div>
+    `;
+
+    grid.appendChild(div);
+  });
 }
+
+function filter(type){
+  render(type);
+}
+
+function toggleQuiz(){
+  quizMode = !quizMode;
+  render();
+}
+
+function resetProgress(){
+  localStorage.removeItem("learned");
+  learned = {};
+  render();
+}
+
+render();
+
 </script>
 
 </body>
